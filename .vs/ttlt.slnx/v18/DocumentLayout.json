@@ -5,14 +5,6 @@
     {
       "AbsoluteMoniker": "D:0:0:{5BB61108-7C81-421D-8F9A-0A8EDBDA1C4D}|ttlt.csproj|d:\\visual studio\\\u043F\u0440\u043E\u0435\u043A\u0442\u044B\\ttlt\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{5BB61108-7C81-421D-8F9A-0A8EDBDA1C4D}|ttlt.csproj|solutionrelative:program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{5BB61108-7C81-421D-8F9A-0A8EDBDA1C4D}|ttlt.csproj|d:\\visual studio\\\u043F\u0440\u043E\u0435\u043A\u0442\u044B\\ttlt\\arstlog.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{5BB61108-7C81-421D-8F9A-0A8EDBDA1C4D}|ttlt.csproj|solutionrelative:arstlog.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{5BB61108-7C81-421D-8F9A-0A8EDBDA1C4D}|ttlt.csproj|d:\\visual studio\\\u043F\u0440\u043E\u0435\u043A\u0442\u044B\\ttlt\\aconfg.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{5BB61108-7C81-421D-8F9A-0A8EDBDA1C4D}|ttlt.csproj|solutionrelative:aconfg.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -22,7 +14,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 10,
+          "SelectedChildIndex": 7,
           "Children": [
             {
               "$type": "Bookmark",
@@ -53,47 +45,21 @@
               "Name": "ST:4:0:{d212f56b-c48a-434c-a121-1c5d80b59b9f}"
             },
             {
-              "$type": "Bookmark",
-              "Name": "ST:3:0:{d212f56b-c48a-434c-a121-1c5d80b59b9f}"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 2,
-              "Title": "aConfg.cs",
-              "DocumentMoniker": "D:\\VISUAL STUDIO\\\u043F\u0440\u043E\u0435\u043A\u0442\u044B\\ttlt\\aConfg.cs",
-              "RelativeDocumentMoniker": "aConfg.cs",
-              "ToolTip": "D:\\VISUAL STUDIO\\\u043F\u0440\u043E\u0435\u043A\u0442\u044B\\ttlt\\aConfg.cs",
-              "RelativeToolTip": "aConfg.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-27T06:05:31.218Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 1,
-              "Title": "ARSTLog.cs",
-              "DocumentMoniker": "D:\\VISUAL STUDIO\\\u043F\u0440\u043E\u0435\u043A\u0442\u044B\\ttlt\\ARSTLog.cs",
-              "RelativeDocumentMoniker": "ARSTLog.cs",
-              "ToolTip": "D:\\VISUAL STUDIO\\\u043F\u0440\u043E\u0435\u043A\u0442\u044B\\ttlt\\ARSTLog.cs",
-              "RelativeToolTip": "ARSTLog.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAABQAAAAwAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-27T05:55:12.023Z",
-              "EditorCaption": ""
-            },
-            {
               "$type": "Document",
               "DocumentIndex": 0,
               "Title": "Program.cs",
               "DocumentMoniker": "D:\\VISUAL STUDIO\\\u043F\u0440\u043E\u0435\u043A\u0442\u044B\\ttlt\\Program.cs",
               "RelativeDocumentMoniker": "Program.cs",
-              "ToolTip": "D:\\VISUAL STUDIO\\\u043F\u0440\u043E\u0435\u043A\u0442\u044B\\ttlt\\Program.cs*",
-              "RelativeToolTip": "Program.cs*",
-              "ViewState": "AgIAAAYAAAAAAAAAAAAAABIAAAAzAAAAAAAAAA==",
+              "ToolTip": "D:\\VISUAL STUDIO\\\u043F\u0440\u043E\u0435\u043A\u0442\u044B\\ttlt\\Program.cs",
+              "RelativeToolTip": "Program.cs",
+              "ViewState": "AgIAAA0AAAAAAAAAAAAAABwAAABQAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-11-17T10:05:04.905Z",
               "EditorCaption": ""
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:3:0:{d212f56b-c48a-434c-a121-1c5d80b59b9f}"
             },
             {
               "$type": "Bookmark",

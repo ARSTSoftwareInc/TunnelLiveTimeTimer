@@ -16,7 +16,7 @@ namespace ttlt
     internal class Program
     {
         static int liveTime = 0, liveTimerCounter = 0, lastCheckHour = 0, maxTunnelRestartCount = 5;
-        static string domain = "", ver = "0.9_preI2";
+        static string domain = "", ver = "0.9_preI3";
         static bool isInitialized = false;
 
         static aConfg confg = new aConfg();
@@ -53,7 +53,7 @@ namespace ttlt
                     switch (arg)
                     {
                         case "help":
-                            Console.WriteLine("\n+++ Commands help +++\nhelp - entering help for commands;\n-restartTunnel - restarts tunnel and reset timer");
+                            Console.WriteLine("\n+++ Commands help +++\nhelp - entering help for commands;\nrestartTunnel - restarts tunnel and reset timer");
                             break;
                         case "restartTunnel":
                             Console.WriteLine("Initiating tunnel restart...");
@@ -67,10 +67,10 @@ namespace ttlt
                             Thread.Sleep(400);
                             Process.Start("systemctl", "status ttlc");
                             break;
-                        default: throw new Exception();
+                        default: throw new Exception("Invalid command: " + arg);
                     }
 
-                    Console.WriteLine("\n\nDone!");
+                    Console.WriteLine("\n\nDone.");
                 }
             }
             catch(Exception ex)
