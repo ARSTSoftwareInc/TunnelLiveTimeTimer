@@ -16,7 +16,7 @@ namespace ttlt
     internal class Program
     {
         static int liveTime = 0, liveTimerCounter = 0, lastCheckHour = 0, maxTunnelRestartCount = 5;
-        static string domain = "", ver = "0.9_preI1";
+        static string domain = "", ver = "0.9_preI2";
         static bool isInitialized = false;
 
         static aConfg confg = new aConfg();
@@ -67,6 +67,7 @@ namespace ttlt
                             Thread.Sleep(400);
                             Process.Start("systemctl", "status ttlc");
                             break;
+                        default: throw new Exception();
                     }
 
                     Console.WriteLine("\n\nDone!");

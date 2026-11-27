@@ -1,10 +1,11 @@
-﻿// ARSTLog ver 3.0
+﻿// ARSTLog ver 3.5
 
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net.NetworkInformation;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
 using static System.Runtime.CompilerServices.RuntimeHelpers;
@@ -26,7 +27,6 @@ namespace ARSTLib
                 if (logPath == "") throw new Exception("Путь к лог файлу должен быть не пуст");
                 _logPath = logPath;
                 if(appName != "") appIndentifier = appName;
-                //isAutoSaveToAnotherLogEnabled = autoSaveToAnotherLog;
                 if (maxLogCounter != 0) maxCounter = maxLogCounter;
 
                 Console.WriteLine($"[{appIndentifier}] ARSTLog --- init:: maxCounter=" + maxCounter);
@@ -35,7 +35,7 @@ namespace ARSTLib
             }
             catch (Exception ex)
             {
-                throw new Exception("ARSTLog api error trace::init(): " + ex.ToString());
+                throw new Exception("ARSTLog api error trace::init: " + ex.ToString());
             }
         }
 
@@ -44,11 +44,19 @@ namespace ARSTLib
             try
             {
                 if (logPath != "") _logPath = logPath;
-                File.WriteAllText(_logPath, log.ToString());
+                if (_logPath == "")
+                {
+                    Console.WriteLine($"[{appIndentifier}] ARSTLog --- saveLog:: No path to log file.");
+                    return;
+                }
+
+                //File.WriteAllText(_logPath, log.ToString());
+                using (var fs = new FileStream(_logPath, FileMode.Create, FileAccess.Write, FileShare.ReadWrite))
+                using (var sw = new StreamWriter(fs)) { sw.Write(log.ToString()); }
             }
             catch(Exception ex)
             {
-                throw new Exception("ARSTLog api error trace::saveLog(): " + ex.ToString());
+                throw new Exception("ARSTLog api error trace::saveLog: " + ex.ToString());
             }
         }
 
