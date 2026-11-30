@@ -15,9 +15,9 @@ namespace ttlt
 {
     internal class Program
     {
-        static int liveTime = 0, liveTimerCounter = 0, lastCheckHour = 0, maxTunnelRestartCount = 5;
-        static string domain = "", ver = "0.9_preI3";
-        static bool isInitialized = false;
+        static int liveTime = 0, liveTimerCounter = 0, lastCheckHour = 0, maxTunnelRestartCount = 5, ofAwaitTimeout = 10500, awaitToRestartSeconds = 0;
+        static string domain = "", ver = "1.0_preI1";
+        static bool isInitialized = false, autorestartRestartTimerEnabled = false;
 
         static aConfg confg = new aConfg();
         static ARSTLogAPI log = new ARSTLogAPI();
@@ -40,7 +40,10 @@ namespace ttlt
                     liveTime = Convert.ToInt32(confg.read("liveTime"));
                     domain = confg.read("domain");
                     maxTunnelRestartCount = Convert.ToInt32(confg.read("maxTRC"));
-                    log.addToLog($"---\nliveTime={liveTime}\ndomain='{domain}'\n---", false);
+                    autorestartRestartTimerEnabled = Convert.ToBoolean(confg.read("autoresTimerEnabled"));
+                    ofAwaitTimeout = Convert.ToInt32(confg.read("ofAwaitTimeout"));
+                    awaitToRestartSeconds = Convert.ToInt32(confg.read("awaitToRestartSeconds"));
+                    log.addToLog($"---\nliveTime={liveTime}\nautorestartRestartTimerEnabled={autorestartRestartTimerEnabled}\nofAwaitTimeout={ofAwaitTimeout}\nawaitToRestartSeconds={awaitToRestartSeconds}\ndomain='{domain}'\n---", false);
 
                     log.info("Main Initialized!");
                     new Thread(() => { startTunnel(); }).Start();
@@ -50,6 +53,7 @@ namespace ttlt
                 {
                     string arg = args[0];
                     Console.WriteLine("Typed: " + arg);
+                    Console.WriteLine();
                     switch (arg)
                     {
                         case "help":
@@ -124,8 +128,33 @@ namespace ttlt
                     {
                         if (I > maxTunnelRestartCount)
                         {
-                            startProcess("sudo systemctl stop ttlc");
-                            throw new Exception($"Tunnel restart overflow! [domain='{domain}', I={I}]");
+                            log.warn($"Tunnel restart overflow! [domain='{domain}', I={I}]");
+                            if(awaitToRestartSeconds > 0 && autorestartRestartTimerEnabled)
+                            {
+                                Task.Run(() =>
+                                {
+                                    log.info($"Awaiting for automatic restart {awaitToRestartSeconds} sec.");
+                                    int iAwait = 0;
+                                    while (true)
+                                    {
+                                        if (iAwait > awaitToRestartSeconds)
+                                        {
+                                            log.info("Autorestarting...");
+                                            isInitialized = true;
+                                            startTunnel();
+                                            break;
+                                        }
+
+                                        iAwait++;
+                                    }
+                                });
+                            }
+                            else
+                            {
+                                log.info("Stoping service...");
+                                startProcess("sudo systemctl stop ttlc");
+                            }
+                            break;
                         }
                         else
                         {
@@ -151,7 +180,7 @@ namespace ttlt
                             else log.info("Domains dont match. Await to rechecking...");
                         }
 
-                        Thread.Sleep(10500); // Ожидание 10 секунд и 500 мс перед новой итерацией перезапуска тоннеля
+                        Thread.Sleep(ofAwaitTimeout); // Ожидание 10 секунд и 500 мс перед новой итерацией перезапуска тоннеля
                     }
                 }
             }
