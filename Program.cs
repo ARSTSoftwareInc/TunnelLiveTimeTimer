@@ -16,7 +16,7 @@ namespace ttlt
     internal class Program
     {
         static int liveTime = 0, liveTimerCounter = 0, lastCheckHour = 0, maxTunnelRestartCount = 5, ofAwaitTimeout = 10500, awaitToRestartSeconds = 0;
-        static string domain = "", ver = "1.0_preI2";
+        static string domain = "", ver = "1.0_preI3";
         static bool isInitialized = false, autorestartRestartTimerEnabled = false;
 
         static aConfg confg = new aConfg();
@@ -57,7 +57,7 @@ namespace ttlt
                     switch (arg)
                     {
                         case "help":
-                            Console.WriteLine("\n+++ Commands help +++\nhelp - entering help for commands;\nrestartTunnel - restarts tunnel and reset timer");
+                            Console.WriteLine("\n+++ Commands help +++\nhelp - entering help for commands;\nshutServ - shutdown services of ARSTTunnel system;\nstartServ - starts services of ARSTTunnel system;\nrestartTunnel - restarts tunnel and reset timer");
                             break;
                         case "restartTunnel":
                             Console.WriteLine("Initiating tunnel restart...");
