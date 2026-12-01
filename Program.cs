@@ -16,7 +16,7 @@ namespace ttlt
     internal class Program
     {
         static int liveTime = 0, liveTimerCounter = 0, lastCheckHour = 0, maxTunnelRestartCount = 5, ofAwaitTimeout = 10500, awaitToRestartSeconds = 0;
-        static string domain = "", ver = "1.0_preI3";
+        static string domain = "", ver = "1.0_preI4";
         static bool isInitialized = false, autorestartRestartTimerEnabled = false;
 
         static aConfg confg = new aConfg();
