@@ -57,7 +57,7 @@ namespace ttlt
                     switch (arg)
                     {
                         case "help":
-                            Console.WriteLine("\n+++ Commands help +++\nhelp - entering help for commands;\nshutServ - shutdown services of ARSTTunnel system;\nstartServ - starts services of ARSTTunnel system;\nrestartTunnel - restarts tunnel and reset timer");
+                            Console.WriteLine("\n+++ Commands help +++\nhelp - entering help for commands;\nshutServ - shutdown services of ARSTTnnel system;\nstartServ - starts services of ARSTTunnel system;\nrestartTunnel - restarts tunnel and reset timer");
                             break;
                         case "restartTunnel":
                             Console.WriteLine("Initiating tunnel restart...");
@@ -72,6 +72,10 @@ namespace ttlt
                             Console.WriteLine("Shutdowning services...");
                             Process.Start("sudo", "systemctl stop ttlc");
                             Process.Start("sudo", "systemctl stop arsttunnel");
+                            Console.WriteLine("Showing statuses...");
+                            Process.Start("systemctl", "status ttlc");
+                            Process.Start("systemctl", "status arsttunnel");
+                            Console.ReadKey();
                             break;
                         case "startServ":
                             if (isProcExists("mono")) Console.WriteLine("Host process already exists.");
@@ -79,7 +83,9 @@ namespace ttlt
                             {
                                 Console.WriteLine("Starting tunneling system...");
                                 Process.Start("sudo", "systemctl start ttlc");
+                                if (IsYN("See tunnel timer log?")) startProcess("tail -f /home/arst/ttlt/tunnelLog.txt");
                             }
+                            Console.ReadKey();
                             break;
                         default: throw new Exception("Invalid command: " + arg);
                     }
@@ -91,6 +97,13 @@ namespace ttlt
             {
                 error(ex.Message, "INIT_ERROR", true);
             }
+        }
+
+        static bool IsYN(string text)
+        {
+            Console.Write(text + " [Y/N]: ");
+            if (Console.ReadLine() == "Y") return true;
+            return false;
         }
 
         static string getTargetDomain(string tdFile)
