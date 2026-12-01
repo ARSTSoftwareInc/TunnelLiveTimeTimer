@@ -16,7 +16,7 @@ namespace ttlt
     internal class Program
     {
         static int liveTime = 0, liveTimerCounter = 0, lastCheckHour = 0, maxTunnelRestartCount = 5, ofAwaitTimeout = 10500, awaitToRestartSeconds = 0;
-        static string domain = "", ver = "1.0_preI1";
+        static string domain = "", ver = "1.0_preI2";
         static bool isInitialized = false, autorestartRestartTimerEnabled = false;
 
         static aConfg confg = new aConfg();
@@ -65,11 +65,21 @@ namespace ttlt
                             Process.Start("sudo","systemctl stop arsttunnel");
                             Console.WriteLine("Awaiting 600 ms...");
                             Thread.Sleep(600);
-                            Process.Start("systemctl", "status arsttunnel");
                             Console.WriteLine("\nRestarting ttlc...");
                             Process.Start("sudo", "systemctl restart ttlc");
-                            Thread.Sleep(400);
-                            Process.Start("systemctl", "status ttlc");
+                            break;
+                        case "shutServ":
+                            Console.WriteLine("Shutdowning services...");
+                            Process.Start("sudo", "systemctl stop ttlc");
+                            Process.Start("sudo", "systemctl stop arsttunnel");
+                            break;
+                        case "startServ":
+                            if (isProcExists("mono")) Console.WriteLine("Host process already exists.");
+                            else
+                            {
+                                Console.WriteLine("Starting tunneling system...");
+                                Process.Start("sudo", "systemctl start ttlc");
+                            }
                             break;
                         default: throw new Exception("Invalid command: " + arg);
                     }
@@ -91,15 +101,15 @@ namespace ttlt
             return targetDomain;
         }
 
-        static bool isProcLTExists()
+        static bool isProcExists(string name)
         {
-            log.info("Checking for process 'node' ...");
-            var processes = Process.GetProcessesByName("node");
+            log.info($"Checking for process '{name}' ...");
+            var processes = Process.GetProcessesByName(name);
             try 
             {
                 bool exists = processes.Length > 0;
-                if(exists) log.info("Process 'node' exists.");
-                else log.info("Process 'node' not exists.");
+                if(exists) log.info($"Process '{name}' exists.");
+                else log.info($"Process '{name}' not exists.");
 
                 return exists; 
             }
@@ -110,7 +120,7 @@ namespace ttlt
         {
             string targetDomain = getTargetDomain(tdFile);
             log.info($"Verifying domains and checking tunnel process... [domain='{domain}', targetDomain='{targetDomain}']");
-            return domain == targetDomain && isProcLTExists();
+            return domain == targetDomain && isProcExists("node");
         }
 
         static void startTunnel()
@@ -164,7 +174,7 @@ namespace ttlt
                             log.info($"Pending tunnel(try count:{I})...");
                             if (I == 1 && !isInitialized)
                             {
-                                if (!isProcLTExists()) startProcess("sudo systemctl start arsttunnel");
+                                if (!isProcExists("node")) startProcess("sudo systemctl start arsttunnel");
                                 else if (!checkDomain(tdFile)) restartTunnel();
                             }
                             else restartTunnel();
