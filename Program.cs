@@ -160,6 +160,7 @@ namespace ttlt
                                     int iAwait = 0;
                                     while (true)
                                     {
+                                        Thread.Sleep(1000);
                                         if (iAwait > awaitToRestartSeconds)
                                         {
                                             log.info("Autorestarting...");
