@@ -15,8 +15,8 @@ namespace ttlt
 {
     internal class Program
     {
-        static int liveTime = 0, liveTimerCounter = 0, lastCheckHour = 0, maxTunnelRestartCount = 5, ofAwaitTimeout = 10500, awaitToRestartSeconds = 0;
-        static string domain = "", ver = "1.0_preI4";
+        static int liveTime = 0, port = 80, liveTimerCounter = 0, lastCheckHour = 0, maxTunnelRestartCount = 5, ofAwaitTimeout = 10500, awaitToRestartSeconds = 0;
+        static string domain = "", ver = "1.1";
         static bool isInitialized = false, autorestartRestartTimerEnabled = false;
 
         static aConfg confg = new aConfg();
@@ -39,11 +39,28 @@ namespace ttlt
                     log.info("Reading configuration...");
                     liveTime = Convert.ToInt32(confg.read("liveTime"));
                     domain = confg.read("domain");
+                    port = Convert.ToInt32(confg.read("port"));
                     maxTunnelRestartCount = Convert.ToInt32(confg.read("maxTRC"));
                     autorestartRestartTimerEnabled = Convert.ToBoolean(confg.read("autoresTimerEnabled"));
                     ofAwaitTimeout = Convert.ToInt32(confg.read("ofAwaitTimeout"));
                     awaitToRestartSeconds = Convert.ToInt32(confg.read("awaitToRestartSeconds"));
-                    log.addToLog($"---\nliveTime={liveTime}\nautorestartRestartTimerEnabled={autorestartRestartTimerEnabled}\nofAwaitTimeout={ofAwaitTimeout}\nawaitToRestartSeconds={awaitToRestartSeconds}\ndomain='{domain}'\n---", false);
+                    string tunnelConfPath = confg.read("tunnelConfPath");
+                    log.addToLog($"---\tunnelConfPath='{tunnelConfPath}'\nliveTime={liveTime}\nautorestartRestartTimerEnabled={autorestartRestartTimerEnabled}\nofAwaitTimeout={ofAwaitTimeout}\nawaitToRestartSeconds={awaitToRestartSeconds}\nport={port}\ndomain='{domain}'\n---", false);
+                    
+                    try
+                    {
+                        log.info($"Updating tunnel start script data. [domain='{domain}', port={port}, tunnelConfPath='{tunnelConfPath}']");
+                        string[] scr = System.IO.File.ReadAllLines(tunnelConfPath, Encoding.UTF8);
+                        scr[0] = "PORT=" + port;
+                        scr[1] = "SUBDOMAIN=" + domain.Replace("https://", "").Replace(".loca.lt", "");
+                        System.IO.File.WriteAllLines(tunnelConfPath, scr);
+                        log.info("Updated!\n");
+                        Thread.Sleep(1000);
+                    }
+                    catch (Exception ex)
+                    {
+                        throw new Exception("Update tunnel data error: " + ex.Message);
+                    }
 
                     log.info("Main Initialized!");
                     new Thread(() => { startTunnel(); }).Start();
@@ -72,10 +89,6 @@ namespace ttlt
                             Console.WriteLine("Shutdowning services...");
                             Process.Start("sudo", "systemctl stop ttlc");
                             Process.Start("sudo", "systemctl stop arsttunnel");
-                            Console.WriteLine("Showing statuses...");
-                            Process.Start("systemctl", "status ttlc");
-                            Process.Start("systemctl", "status arsttunnel");
-                            Console.ReadKey();
                             break;
                         case "startServ":
                             if (isProcExists("mono")) Console.WriteLine("Host process already exists.");
@@ -102,7 +115,7 @@ namespace ttlt
         static bool IsYN(string text)
         {
             Console.Write(text + " [Y/N]: ");
-            if (Console.ReadLine() == "Y") return true;
+            if (Console.ReadLine().ToLower() == "y") return true;
             return false;
         }
 
@@ -154,24 +167,34 @@ namespace ttlt
                             log.warn($"Tunnel restart overflow! [domain='{domain}', I={I}]");
                             if(awaitToRestartSeconds > 0 && autorestartRestartTimerEnabled)
                             {
-                                Task.Run(() =>
+                                new Thread(() =>
                                 {
                                     log.info($"Awaiting for automatic restart {awaitToRestartSeconds} sec.");
                                     int iAwait = 0;
-                                    while (true)
+                                    System.Timers.Timer timer = new System.Timers.Timer(1000);
+                                    timer.Elapsed += (object sender, System.Timers.ElapsedEventArgs e) =>
                                     {
-                                        Thread.Sleep(1000);
-                                        if (iAwait > awaitToRestartSeconds)
+                                        try
                                         {
-                                            log.info("Autorestarting...");
-                                            isInitialized = true;
-                                            startTunnel();
-                                            break;
-                                        }
+                                            if (iAwait > awaitToRestartSeconds)
+                                            {
+                                                log.info("Autorestarting...");
+                                                isInitialized = true;
+                                                startTunnel();
+                                                timer.Stop();
+                                            }
 
-                                        iAwait++;
-                                    }
-                                });
+                                            iAwait++;
+                                        }
+                                        catch (Exception ex)
+                                        {
+                                            timer.Stop();
+                                            error(ex.Message, "OVERFLOW_AUTO_RESTART_TIMER_ERROR");
+                                        }
+                                    };
+
+                                    timer.Start();
+                                }).Start();
                             }
                             else
                             {
@@ -238,46 +261,47 @@ namespace ttlt
             {
                 log.info("First tunnel initialized.");
                 isInitialized = true;
-                new Thread(() =>
-                {
-                    log.info("Pending live timer...");
-                    if(liveTime > 500) log.info("Counting live timer...");
-                    System.Timers.Timer timer = new System.Timers.Timer(1000);
-                    timer.Elapsed += (object sender, System.Timers.ElapsedEventArgs e) =>
-                    {
-                        try
-                        {
-                            liveTimerCounter++;
-                            
-                            if (liveTime <= 500) log.info("Seconds to restart: " + (liveTime - liveTimerCounter).ToString());
-                            else
-                            {
-                                int currentHour = liveTimerCounter / 3600;
-                                if (lastCheckHour != currentHour)
-                                {
-                                    lastCheckHour = currentHour;
-                                    log.info($"Timer hour counted({liveTimerCounter}:{currentHour}).");
-                                }
-                            }
-
-                            if (liveTimerCounter > liveTime)
-                            {
-                                liveTimerCounter = 0;
-                                log.info("Timer overflowed: " + liveTime);
-                                log.info("Restarting tunnel...");
-                                startTunnel();
-                            }
-                        }
-                        catch (Exception ex)
-                        {
-                            timer.Stop();
-                            error(ex.Message, "LIVE_TIMER_ERROR");
-                        }
-                    };
-
-                    timer.Start();
-                }).Start();
             }
+
+            new Thread(() =>
+            {
+                log.info("Pending live timer...");
+                if (liveTime > 500) log.info("Counting live timer...");
+                System.Timers.Timer timer = new System.Timers.Timer(1000);
+                timer.Elapsed += (object sender, System.Timers.ElapsedEventArgs e) =>
+                {
+                    try
+                    {
+                        liveTimerCounter++;
+
+                        if (liveTime <= 500) log.info("Seconds to restart: " + (liveTime - liveTimerCounter).ToString());
+                        else
+                        {
+                            int currentHour = liveTimerCounter / 3600;
+                            if (lastCheckHour != currentHour)
+                            {
+                                lastCheckHour = currentHour;
+                                log.info($"Timer hour counted({liveTimerCounter}:{currentHour}).");
+                            }
+                        }
+
+                        if (liveTimerCounter > liveTime)
+                        {
+                            liveTimerCounter = 0;
+                            log.info("Timer overflowed: " + liveTime);
+                            log.info("Restarting tunnel...");
+                            startTunnel();
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        timer.Stop();
+                        error(ex.Message, "LIVE_TIMER_ERROR");
+                    }
+                };
+
+                timer.Start();
+            }).Start();
         }
 
         static void startProcess(string cmd)
