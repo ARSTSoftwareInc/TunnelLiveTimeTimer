@@ -16,8 +16,8 @@ namespace ttlt
     internal class Program
     {
         static int liveTime = 0, port = 80, liveTimerCounter = 0, lastCheckHour = 0, maxTunnelRestartCount = 5, ofAwaitTimeout = 10500, awaitToRestartSeconds = 0;
-        static string domain = "", ver = "1.1";
-        static bool isInitialized = false, autorestartRestartTimerEnabled = false;
+        static string domain = "", ver = "1.1_preI1";
+        static bool isInitialized = false, autorestartRestartTimerEnabled = false, debugMode = false;
 
         static aConfg confg = new aConfg();
         static ARSTLogAPI log = new ARSTLogAPI();
@@ -30,41 +30,7 @@ namespace ttlt
                 if (args.Length == 0)
                 {
                     Console.WriteLine("\n*** Arguments list empty ***\n");
-                    confg.init("/home/arst/ttlt/tunnelConfig.txt");
-                    log.init("/home/arst/ttlt/tunnelLog.txt", "ARST Tunnel");
-                    log.autoApplyToFile = true;
-                    log.info($"System by ARST mechanic studio Inc, (C) 2026");
-                    log.info($"System version: {ver}\n");
-                    log.info("Initializing started.");
-                    log.info("Reading configuration...");
-                    liveTime = Convert.ToInt32(confg.read("liveTime"));
-                    domain = confg.read("domain");
-                    port = Convert.ToInt32(confg.read("port"));
-                    maxTunnelRestartCount = Convert.ToInt32(confg.read("maxTRC"));
-                    autorestartRestartTimerEnabled = Convert.ToBoolean(confg.read("autoresTimerEnabled"));
-                    ofAwaitTimeout = Convert.ToInt32(confg.read("ofAwaitTimeout"));
-                    awaitToRestartSeconds = Convert.ToInt32(confg.read("awaitToRestartSeconds"));
-                    string tunnelConfPath = confg.read("tunnelConfPath");
-                    log.addToLog($"---\tunnelConfPath='{tunnelConfPath}'\nliveTime={liveTime}\nautorestartRestartTimerEnabled={autorestartRestartTimerEnabled}\nofAwaitTimeout={ofAwaitTimeout}\nawaitToRestartSeconds={awaitToRestartSeconds}\nport={port}\ndomain='{domain}'\n---", false);
-                    
-                    try
-                    {
-                        log.info($"Updating tunnel start script data. [domain='{domain}', port={port}, tunnelConfPath='{tunnelConfPath}']");
-                        string[] scr = System.IO.File.ReadAllLines(tunnelConfPath, Encoding.UTF8);
-                        scr[0] = "PORT=" + port;
-                        scr[1] = "SUBDOMAIN=" + domain.Replace("https://", "").Replace(".loca.lt", "");
-                        System.IO.File.WriteAllLines(tunnelConfPath, scr);
-                        log.info("Updated!\n");
-                        Thread.Sleep(1000);
-                    }
-                    catch (Exception ex)
-                    {
-                        throw new Exception("Update tunnel data error: " + ex.Message);
-                    }
-
-                    log.info("Main Initialized!");
-                    new Thread(() => { startTunnel(); }).Start();
-                    while (true) Thread.Sleep(1000);
+                    init();
                 }
                 else
                 {
@@ -74,7 +40,7 @@ namespace ttlt
                     switch (arg)
                     {
                         case "help":
-                            Console.WriteLine("\n+++ Commands help +++\nhelp - entering help for commands;\nshutServ - shutdown services of ARSTTnnel system;\nstartServ - starts services of ARSTTunnel system;\nrestartTunnel - restarts tunnel and reset timer");
+                            Console.WriteLine("\n+++ Commands help +++\nhelp - entering help for commands;\nshutServ - shutdown services of ARSTTnnel system;\nstartServ - starts services of ARSTTunnel system;\nrestartTunnel - restarts tunnel and reset timer\n\n\nTo start debug mode enter './ttlt.exe dbgm'");
                             break;
                         case "restartTunnel":
                             Console.WriteLine("Initiating tunnel restart...");
@@ -96,9 +62,14 @@ namespace ttlt
                             {
                                 Console.WriteLine("Starting tunneling system...");
                                 Process.Start("sudo", "systemctl start ttlc");
-                                if (IsYN("See tunnel timer log?")) startProcess("tail -f /home/arst/ttlt/tunnelLog.txt");
+                                //if (IsYN("See tunnel timer log?")) startProcess("tail -f /home/arst/ttlt/tunnelLog.txt");
                             }
-                            Console.ReadKey();
+                            //Console.ReadKey();
+                            break;
+                        case "dbgm":
+                            Console.WriteLine("Debug mode start initiated...");
+                            debugMode = true;
+                            init();
                             break;
                         default: throw new Exception("Invalid command: " + arg);
                     }
@@ -108,8 +79,47 @@ namespace ttlt
             }
             catch(Exception ex)
             {
-                error(ex.Message, "INIT_ERROR", true);
+                error(ex.Message, "PRE_INIT_ERROR", true);
             }
+        }
+
+        static void init()
+        {
+            confg.init("/home/arst/ttlt/tunnelConfig.txt");
+            log.init("/home/arst/ttlt/tunnelLog.txt", "ARST Tunnel");
+            log.autoApplyToFile = true;
+            log.info($"System by ARST mechanic studio Inc, (C) 2026");
+            log.info($"System version: {ver}\n");
+            log.info("Initializing started.");
+            log.info("Reading configuration...");
+            liveTime = Convert.ToInt32(confg.read("liveTime"));
+            domain = confg.read("domain");
+            port = Convert.ToInt32(confg.read("port"));
+            maxTunnelRestartCount = Convert.ToInt32(confg.read("maxTRC"));
+            autorestartRestartTimerEnabled = Convert.ToBoolean(confg.read("autoresTimerEnabled"));
+            ofAwaitTimeout = Convert.ToInt32(confg.read("ofAwaitTimeout"));
+            awaitToRestartSeconds = Convert.ToInt32(confg.read("awaitToRestartSeconds"));
+            string tunnelConfPath = confg.read("tunnelConfPath");
+            log.addToLog($"---\tunnelConfPath='{tunnelConfPath}'\nliveTime={liveTime}\nautorestartRestartTimerEnabled={autorestartRestartTimerEnabled}\nofAwaitTimeout={ofAwaitTimeout}\nawaitToRestartSeconds={awaitToRestartSeconds}\nport={port}\ndomain='{domain}'\n---", false);
+
+            try
+            {
+                log.info($"Updating tunnel start script data. [domain='{domain}', port={port}, tunnelConfPath='{tunnelConfPath}']");
+                string[] scr = System.IO.File.ReadAllLines(tunnelConfPath, Encoding.UTF8);
+                scr[0] = "PORT=" + port;
+                scr[1] = "SUBDOMAIN=" + domain.Replace("https://", "").Replace(".loca.lt", "");
+                System.IO.File.WriteAllLines(tunnelConfPath, scr);
+                log.info("Updated!\n");
+                Thread.Sleep(1000);
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Update tunnel data error: " + ex.Message);
+            }
+
+            log.info("Main Initialized!");
+            new Thread(() => { startTunnel(); }).Start();
+            while (true) Thread.Sleep(1000);
         }
 
         static bool IsYN(string text)
@@ -180,8 +190,11 @@ namespace ttlt
                                             {
                                                 log.info("Autorestarting...");
                                                 isInitialized = true;
-                                                startTunnel();
                                                 timer.Stop();
+                                                timer.Dispose();
+                                                timer = null;
+                                                startTunnel();
+                                                return;
                                             }
 
                                             iAwait++;
@@ -189,6 +202,8 @@ namespace ttlt
                                         catch (Exception ex)
                                         {
                                             timer.Stop();
+                                            timer.Dispose();
+                                            timer = null;
                                             error(ex.Message, "OVERFLOW_AUTO_RESTART_TIMER_ERROR");
                                         }
                                     };
@@ -211,13 +226,17 @@ namespace ttlt
                             log.info($"Pending tunnel(try count:{I})...");
                             if (I == 1 && !isInitialized)
                             {
-                                if (!isProcExists("node")) startProcess("sudo systemctl start arsttunnel");
+                                if (!isProcExists("node") || debugMode)
+                                {
+                                    if (!debugMode) startProcess("sudo systemctl start arsttunnel");
+                                    else log.info("Start tunnel initiated on debug.");
+                                }
                                 else if (!checkDomain(tdFile)) restartTunnel();
                             }
                             else restartTunnel();
 
                             log.info($"Tunnel data awaiting... [tdFile='{tdFile}']");
-                            while (true) { if (System.IO.File.Exists(tdFile)) break; }
+                            while (true) { if (System.IO.File.Exists(tdFile) || debugMode) break; }
                             Thread.Sleep(700);
                             if (checkDomain(tdFile))
                             {
@@ -245,8 +264,12 @@ namespace ttlt
 
         static void restartTunnel()
         {
-            log.info("Restarting tunnel...");
-            startProcess("sudo systemctl restart arsttunnel");
+            if(debugMode) log.info("Restart tunnel has been initiated on debug.");
+            else
+            {
+                log.info("Restarting tunnel...");
+                startProcess("sudo systemctl restart arsttunnel");
+            }
         }
 
         static void tunnelDone(string tdFile, string targetDomain, bool already = false)
@@ -290,12 +313,18 @@ namespace ttlt
                             liveTimerCounter = 0;
                             log.info("Timer overflowed: " + liveTime);
                             log.info("Restarting tunnel...");
+                            timer.Stop();
+                            timer.Dispose();
+                            timer = null;
                             startTunnel();
+                            return;
                         }
                     }
                     catch (Exception ex)
                     {
                         timer.Stop();
+                        timer.Dispose();
+                        timer = null;
                         error(ex.Message, "LIVE_TIMER_ERROR");
                     }
                 };
